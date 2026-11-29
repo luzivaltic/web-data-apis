@@ -1,0 +1,145 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Booking.com Hotels Scraper",
+    "version": "1.0.0",
+    "description": "Scrape Booking.com hotels by city and dates: nightly and stay price, every room rate, guest reviews, stars, rating and nearby places. No login.",
+    "x-long-description": "Booking.com hotels for your dates with nightly and stay price. $1.00 per 1,000 hotels. Add every room rate for those dates, 25 guest reviews, description, room sizes, nearby places and facilities. No login needed.\n\n**What you send**\n- `startUrls` (array) — Up to 50 Booking.com search links or hotel links, one per line, such as https://www.booking.com/searchresults.html?ss=Paris or https://www.booking.com/hotel/us/row-nyc1.html. A search link reads every hotel the city advertises. A hotel link returns that one hotel and is charged $3.30 per 1,000 links. Dates, guests, rooms and currency in a link are used; add them in the form to set them for links that have none. A link that is not Booking.com stops the run before anything is read. A link listed twice is read once.\n- `destinations` (array) — Up to 50 cities or places, one per line, such as New York, Lisbon or Paris, France. Each becomes a search for your dates. Leave empty when you pasted links, or to run the New York sample.\n- `checkin` (string) — First night of the stay as YYYY-MM-DD. Leave empty, with check-out, to use a stay two weeks from today. A date in the past or more than 30 nights stops the run before anything is read.\n- `checkout` (string) — Last morning of the stay as YYYY-MM-DD, after check-in. Leave empty with check-in to use a stay two weeks from today.\n- `adults` (integer) — Adults per room, 1 to 30. Default 2. A link that states its own group size uses that instead.\n- `rooms` (integer) — Rooms to price, 1 to 30. Default 1. The stay total covers every room asked for.\n- `currency` (string) — Three-letter currency code such as USD or EUR, default USD. Every link in a run must use the same currency; a link with a different one stops the run before anything is read.\n- `includeDetails` (boolean) — Add each hotel's description, full address, the languages its staff speak, room sizes, beds, sleeps, photos, everything nearby with distances, facilities, review subscores, check-in and check-out times, house rules, small print and meal prices. Charged separately at $1.60 per 1,000 hotels and several times slower than a plain city run.\n- `includeRoomRates` (boolean) — Add every bookable room and rate for your dates, not only the cheapest: room name, board, sleeps, rooms left, stay total and price per night, before-discount total, cancellation and prepayment terms. Charged separately at $0.50 per 1,000 hotels. Works with Hotel details on or off.\n- `includeReviews` (boolean) — Add up to 25 recent guest reviews per hotel: score, date, title, positive and negative text, language, guest country and type, room and stay dates, and the hotel's reply. Charged separately at $0.70 per 1,000 hotels.\n- `maxItems` (integer) — A hard cap across every link in the run, 10 to 50,000. Default 1,000. A city with more hotels stops here and the run status says it was capped. A hotel link counts as one.\n\n**What you get**\n- Hotel — The hotel's name as Booking.com writes it.\n- City — The city the hotel is in, as Booking.com writes it.\n- Stars — The hotel's star rating, 1 to 5.\n- Review score — Guest review score out of 10, one decimal.\n- Reviews — How many guest reviews the hotel has.\n- Price per night — The stay total divided by the nights asked for.\n- Stay total — The cheapest bookable total for the whole stay, including the taxes and fees Booking.com includes.\n- Currency — Currency of the prices in this row, from the run's currency setting.\n- Room — The room type behind the cheapest price.\n- Hotel link — Link to the hotel's Booking.com page.\n\n**Pricing**\nOne call costs $0.10 and returns up to 100 rows. A call that returns fewer rows costs the same; a call that returns an error is not charged.\n\n**Caps the endpoint enforces**\n- 100 rows per call, enforced by clamping the row limit; ask for more and the extra rows are not returned rather than billed\n- one concurrent request per API key on the free plan",
+    "x-category": "Other",
+    "x-public": true,
+    "contact": {
+      "name": "Luzivanlt",
+      "url": "https://rapidapi.com/luzivanlt"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://booking-com-hotels-scraper.p.rapidapi.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "data",
+      "description": "Structured rows, one call at a time"
+    }
+  ],
+  "paths": {
+    "/v1/booking-hotels": {
+      "post": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Booking.com Hotels Scraper: Prices & Ratings",
+        "description": "Scrape Booking.com hotels by city and dates: nightly and stay price, every room rate, guest reviews, stars, rating and nearby places. No login.",
+        "operationId": "booking-hotels-scraper",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "startUrls": {
+                    "type": "array",
+                    "description": "Up to 50 Booking.com search links or hotel links, one per line, such as https://www.booking.com/searchresults.html?ss=Paris or https://www.booking.com/hotel/us/row-nyc1.html. A search link reads every hotel the city advertises. A hotel link returns that one hotel and is charged $3.30 per 1,000 links. Dates, guests, rooms and currency in a link are used; add them in the form to set them for links that have none. A link that is not Booking.com stops the run before anything is read. A link listed twice is read once.",
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "destinations": {
+                    "type": "array",
+                    "description": "Up to 50 cities or places, one per line, such as New York, Lisbon or Paris, France. Each becomes a search for your dates. Leave empty when you pasted links, or to run the New York sample.",
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "checkin": {
+                    "type": "string",
+                    "description": "First night of the stay as YYYY-MM-DD. Leave empty, with check-out, to use a stay two weeks from today. A date in the past or more than 30 nights stops the run before anything is read.",
+                    "default": ""
+                  },
+                  "checkout": {
+                    "type": "string",
+                    "description": "Last morning of the stay as YYYY-MM-DD, after check-in. Leave empty with check-in to use a stay two weeks from today.",
+                    "default": ""
+                  },
+                  "adults": {
+                    "type": "integer",
+                    "description": "Adults per room, 1 to 30. Default 2. A link that states its own group size uses that instead.",
+                    "default": 2
+                  },
+                  "rooms": {
+                    "type": "integer",
+                    "description": "Rooms to price, 1 to 30. Default 1. The stay total covers every room asked for.",
+                    "default": 1
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "Three-letter currency code such as USD or EUR, default USD. Every link in a run must use the same currency; a link with a different one stops the run before anything is read.",
+                    "default": "USD"
+                  },
+                  "includeDetails": {
+                    "type": "boolean",
+                    "description": "Add each hotel's description, full address, the languages its staff speak, room sizes, beds, sleeps, photos, everything nearby with distances, facilities, review subscores, check-in and check-out times, house rules, small print and meal prices. Charged separately at $1.60 per 1,000 hotels and several times slower than a plain city run.",
+                    "default": false
+                  },
+                  "includeRoomRates": {
+                    "type": "boolean",
+                    "description": "Add every bookable room and rate for your dates, not only the cheapest: room name, board, sleeps, rooms left, stay total and price per night, before-discount total, cancellation and prepayment terms. Charged separately at $0.50 per 1,000 hotels. Works with Hotel details on or off.",
+                    "default": false
+                  },
+                  "includeReviews": {
+                    "type": "boolean",
+                    "description": "Add up to 25 recent guest reviews per hotel: score, date, title, positive and negative text, language, guest country and type, room and stay dates, and the hotel's reply. Charged separately at $0.70 per 1,000 hotels.",
+                    "default": false
+                  },
+                  "maxItems": {
+                    "type": "integer",
+                    "description": "A hard cap across every link in the run, 10 to 50,000. Default 1,000. A city with more hotels stops here and the run status says it was capped. A hotel link counts as one.",
+                    "default": 1000
+                  }
+                }
+              },
+              "example": {
+                "destinations": [
+                  "Paris"
+                ],
+                "maxItems": 20
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Up to 100 rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body was rejected; the message says which field"
+          },
+          "401": {
+            "description": "The gateway key is missing; the call did not come through RapidAPI"
+          },
+          "429": {
+            "description": "Too many calls at once; retry after a second"
+          },
+          "502": {
+            "description": "The source site or the upstream run failed; the call is not billed"
+          }
+        }
+      }
+    }
+  }
+}

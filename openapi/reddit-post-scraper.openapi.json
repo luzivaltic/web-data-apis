@@ -1,0 +1,147 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Reddit Post Scraper",
+    "version": "1.0.0",
+    "description": "Scrape Reddit posts from subreddits, users and links with live score, NSFW flag, type, posting time and permalink. No login. Export to JSON, CSV or Excel.",
+    "x-long-description": "Reddit posts from subreddits, users and links, each with its live score, NSFW flag, type and exact time. $1.00 per 1,000 posts. Title, author, subreddit, permalink, linked page and dates; comment threads optional. No login needed.\n\n**What you send**\n- `subreddits` (array) — Subreddit names, one per line, such as news or r/AskReddit. A multi-subreddit such as news+worldnews works too, and so does a link to a subreddit. Up to 100. A line that is not a subreddit stops the run before anything is read, naming the line.\n- `users` (array) — Reddit user names, one per line, such as spez or u/spez. The run reads the posts that user submitted, not their comments. Up to 100 users.\n- `postUrls` (array) — Reddit post links or post ids, one per line, such as https://www.reddit.com/r/news/comments/1xwha4i/ or 1xwha4i. Up to 1,000. A line that is not a post stops the run before anything is read, naming the line.\n- `sort` (string) — Which posts a subreddit or user gives you: hot for the posts Reddit is ranking highest now, new for the newest, top for the highest score inside the time window below. Ignored for post links.\n- `time` (string) — The window Hot and Top rank over: hour, day, week, month, year or all. New ignores it. A window wider than the most recent 1,000 posts of a busy subreddit is ranked over those 1,000.\n- `maxPostsPerRoot` (integer) — How many posts to save from each subreddit or user, from 1 to 1,000. The default 100 is one pass over what the subreddit is showing now. A subreddit with fewer posts in the window saves what it has.\n- `includeComments` (boolean) — Add each saved post's comments as their own rows, one row per comment, newest first. Charged separately ($0.50 per 1,000 comments) and slower, because each thread is read on its own. Off by default.\n- `maxCommentsPerPost` (integer) — How many comments to save from each post when Comment threads is on, 1 to 100, newest first. Comments that were deleted or removed are left out and never charged.\n\n**What you get**\n- Row type — post for a Reddit post, comment for a comment saved with Comment threads on.\n- Title — The post's title as written.\n- Author — The user who posted or wrote the comment, without the u/ prefix.\n- Subreddit — The subreddit the post is in, without the r/ prefix.\n- Post type — What the post is: link, text, image, video, gallery or poll, as Reddit labels it.\n- Score — The post's score, which is its upvotes minus its downvotes, at the moment it was read.\n- NSFW — True when Reddit flags the post as not safe for work.\n- Posted — When the post or comment was created, in ISO 8601 with seconds and milliseconds.\n- Post link — The post's page on Reddit.\n- Linked page — The page the post links to, for a link post.\n\n**Pricing**\nOne call costs $0.10 and returns up to 100 rows. A call that returns fewer rows costs the same; a call that returns an error is not charged.\n\n**Caps the endpoint enforces**\n- 100 rows per call, enforced by clamping the row limit; ask for more and the extra rows are not returned rather than billed\n- one concurrent request per API key on the free plan",
+    "x-category": "Other",
+    "x-public": true,
+    "contact": {
+      "name": "Luzivanlt",
+      "url": "https://rapidapi.com/luzivanlt"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://reddit-post-scraper.p.rapidapi.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "data",
+      "description": "Structured rows, one call at a time"
+    }
+  ],
+  "paths": {
+    "/v1/reddit-posts": {
+      "post": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Reddit Post Scraper: Scores, Subreddits & Users",
+        "description": "Scrape Reddit posts from subreddits, users and links with live score, NSFW flag, type, posting time and permalink. No login. Export to JSON, CSV or Excel.",
+        "operationId": "reddit-posts-scraper",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subreddits": {
+                    "type": "array",
+                    "description": "Subreddit names, one per line, such as news or r/AskReddit. A multi-subreddit such as news+worldnews works too, and so does a link to a subreddit. Up to 100. A line that is not a subreddit stops the run before anything is read, naming the line.",
+                    "default": [
+                      "news"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "users": {
+                    "type": "array",
+                    "description": "Reddit user names, one per line, such as spez or u/spez. The run reads the posts that user submitted, not their comments. Up to 100 users.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "postUrls": {
+                    "type": "array",
+                    "description": "Reddit post links or post ids, one per line, such as https://www.reddit.com/r/news/comments/1xwha4i/ or 1xwha4i. Up to 1,000. A line that is not a post stops the run before anything is read, naming the line.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sort": {
+                    "type": "string",
+                    "description": "Which posts a subreddit or user gives you: hot for the posts Reddit is ranking highest now, new for the newest, top for the highest score inside the time window below. Ignored for post links.",
+                    "enum": [
+                      "hot",
+                      "new",
+                      "top"
+                    ],
+                    "default": "hot"
+                  },
+                  "time": {
+                    "type": "string",
+                    "description": "The window Hot and Top rank over: hour, day, week, month, year or all. New ignores it. A window wider than the most recent 1,000 posts of a busy subreddit is ranked over those 1,000.",
+                    "enum": [
+                      "hour",
+                      "day",
+                      "week",
+                      "month",
+                      "year",
+                      "all"
+                    ],
+                    "default": "day"
+                  },
+                  "maxPostsPerRoot": {
+                    "type": "integer",
+                    "description": "How many posts to save from each subreddit or user, from 1 to 1,000. The default 100 is one pass over what the subreddit is showing now. A subreddit with fewer posts in the window saves what it has.",
+                    "default": 100
+                  },
+                  "includeComments": {
+                    "type": "boolean",
+                    "description": "Add each saved post's comments as their own rows, one row per comment, newest first. Charged separately ($0.50 per 1,000 comments) and slower, because each thread is read on its own. Off by default.",
+                    "default": false
+                  },
+                  "maxCommentsPerPost": {
+                    "type": "integer",
+                    "description": "How many comments to save from each post when Comment threads is on, 1 to 100, newest first. Comments that were deleted or removed are left out and never charged.",
+                    "default": 100
+                  }
+                }
+              },
+              "example": {
+                "subreddits": [
+                  "news"
+                ],
+                "sort": "hot",
+                "maxPostsPerRoot": 20
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Up to 100 rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body was rejected; the message says which field"
+          },
+          "401": {
+            "description": "The gateway key is missing; the call did not come through RapidAPI"
+          },
+          "429": {
+            "description": "Too many calls at once; retry after a second"
+          },
+          "502": {
+            "description": "The source site or the upstream run failed; the call is not billed"
+          }
+        }
+      }
+    }
+  }
+}
