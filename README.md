@@ -7,6 +7,7 @@ pricing, **100 free calls every month** on every endpoint.
 - Provider page: <https://scraper-api.luzivanlt.workers.dev/>
 - All 20 listings: <https://rapidapi.com/luzivanlt>
 - No account needed to read a card; a key is only needed to call.
+- Notes on one job at a time (endpoint, fields, what a month costs): <https://luzivaltic.github.io/web-data-apis/blog/>
 
 ## The catalog
 
