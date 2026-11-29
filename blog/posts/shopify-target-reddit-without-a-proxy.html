@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to get Shopify, Target and Reddit data without a proxy</title>
+<meta name="description" content="Three different walls, three different answers, with the request, the row shape and the cost of a month for Shopify, Target and Reddit data.">
+<link rel="canonical" href="https://luzivaltic.github.io/web-data-apis/blog/posts/shopify-target-reddit-without-a-proxy.html">
+<link rel="stylesheet" href="/web-data-apis/blog/style.css">
+</head>
+<body>
+<main>
+<p class="meta"><a href="/web-data-apis/blog/">Web data notes</a> · 2026-11-29</p>
+<h1>How to get Shopify, Target and Reddit data without a proxy</h1>
+
+<p>Shopify, Target and Reddit all answer a browser and refuse a script. That is the
+whole reason "use a proxy" is the first advice anyone gives — and it is usually
+the wrong advice, because a proxy pool buys you a different IP, not a different
+answer. The sites that matter have moved to browser challenges and per-account
+rate limits, so the proxy bill grows while the success rate does not.</p>
+
+<p class="disclosure"><strong>Disclosure:</strong> I run the three endpoints below. They are pay-per-call on
+RapidAPI, the first 100 calls each month are free, a failed call is not billed,
+and a call returns at most 100 rows. The field lists and the cost math are here
+because a marketplace card leaves them out.</p>
+
+<h2>What actually blocks a scraper</h2>
+<p>Three different walls, three different answers:</p>
+<ul>
+<li><strong>Shopify</strong> is not a wall at all. Every storefront publishes its catalogue at
+<code>/products.json</code> and <code>/collections/&lt;handle&gt;/products.json</code>. The catch is that
+the storefront's own list is paginated and capped, so a large store's
+"all products" page and its JSON disagree.</li>
+<li><strong>Target</strong> decides by IP and by store. The price and the pickup state are
+store-specific, so a national price is the wrong number even when the request
+succeeds.</li>
+<li><strong>Reddit</strong> answers plain HTTP and then throttles; the public JSON endpoints
+move and rate-limit, and the logged-out HTML is a different shape every few
+months.</li>
+</ul>
+
+<h2>Shopify — $0.80 per 1,000 products</h2>
+<pre><code>curl -X POST 'https://shopify-products-scraper.p.rapidapi.com/v1/shopify-products' \
+  -H 'content-type: application/json' \
+  -H 'x-rapidapi-key: YOUR_KEY' \
+  -H 'x-rapidapi-host: shopify-products-scraper.p.rapidapi.com' \
+  -d '{"startUrls":["https://example-store.com/collections/all"],"maxProductsPerStore":100,"includeReviews":false}'</code></pre>
+<p>Rows carry the title, handle, URL, price, compare-at price, currency,
+availability, the variant list with per-variant price and stock, and images.
+$0.08 a call at 100 products.
+Card: <a href="https://rapidapi.com/luzivanlt/api/shopify-product-scraper3">Shopify Product Scraper</a>.</p>
+
+<h2>Target — $0.70 per 1,000 products</h2>
+<pre><code>curl -X POST 'https://target-products-scraper.p.rapidapi.com/v1/target-products' \
+  -H 'content-type: application/json' \
+  -H 'x-rapidapi-key: YOUR_KEY' \
+  -H 'x-rapidapi-host: target-products-scraper.p.rapidapi.com' \
+  -d '{"searches":["air fryer"],"zip":"10001","maxProducts":100}'</code></pre>
+<p>Pass the ZIP. Target's price and pickup availability are store-specific, and the
+row carries that store's price plus pickup and shipping state. $0.07 a call.
+Card: <a href="https://rapidapi.com/luzivanlt/api/target-products-scraper">Target Products Scraper</a>.</p>
+
+<h2>Reddit — $0.70 per 1,000 posts</h2>
+<pre><code>curl -X POST 'https://reddit-post-scraper.p.rapidapi.com/v1/reddit-posts' \
+  -H 'content-type: application/json' \
+  -H 'x-rapidapi-key: YOUR_KEY' \
+  -H 'x-rapidapi-host: reddit-post-scraper.p.rapidapi.com' \
+  -d '{"subreddits":["webdev"],"sort":"top","time":"week","maxPostsPerRoot":100}'</code></pre>
+<p>Rows carry the title, author, subreddit, post type, score, NSFW flag, exact time,
+permalink and linked page; comment threads are an option charged separately.
+$0.07 a call.
+Card: <a href="https://rapidapi.com/luzivanlt/api/reddit-post-scraper">Reddit Post Scraper</a>.</p>
+
+<h2>The cost of a month</h2>
+<table>
+<thead><tr><th>Job</th><th>Calls a month</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>1 store's catalogue, daily</td><td>30</td><td>$2.40</td></tr>
+<tr><td>5 stores, daily</td><td>150</td><td>$12.00</td></tr>
+<tr><td>One subreddit's top posts, daily</td><td>30</td><td>$2.10</td></tr>
+<tr><td>3 ZIPs of Target prices, daily</td><td>90</td><td>$6.30</td></tr>
+</tbody>
+</table>
+<p>The first 100 calls each month are free, which covers the first row of that table
+twice over.</p>
+
+<h2>The rule that saves the most money</h2>
+<p>Read the <strong>change surface</strong>, not the catalogue. A store's newest collection, a
+subreddit's <code>new</code>, a search result page — those change. The full catalogue does
+not, and polling it is how a $200/month job becomes a $2/month job.</p>
+
+<p>The rest of the catalogue — Booking, Viator, Etsy, TikTok, Trendyol, Yelp,
+Trustpilot and more, with the per-1,000-row price on each — is at
+<a href="https://github.com/luzivaltic/web-data-apis">github.com/luzivaltic/web-data-apis</a>. The endpoints are checked daily and
+repaired when a site changes its markup, which is the part of this that never
+stops.</p>
+
+<footer>
+<p><a href="/web-data-apis/blog/">All posts</a> · <a href="https://github.com/luzivaltic/web-data-apis">Catalogue and prices</a></p>
+</footer>
+</main>
+</body>
+</html>
