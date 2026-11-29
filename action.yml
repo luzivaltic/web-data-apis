@@ -1,0 +1,79 @@
+name: 'Web Data API call'
+description: 'Call one hosted web-data endpoint through RapidAPI and print its JSON. 100 free calls a month, then pay per call.'
+author: 'luzivaltic'
+branding:
+  icon: 'download-cloud'
+  color: 'blue'
+
+inputs:
+  api:
+    description: 'Card slug and endpoint path, e.g. reddit-post-scraper/v1/reddit-posts'
+    required: true
+  params:
+    description: 'JSON request body sent to the endpoint'
+    required: false
+    default: '{}'
+  rapidapi-key:
+    description: 'Your RapidAPI key, subscribed to that card (RapidAPI issues and bills it)'
+    required: true
+  method:
+    description: 'HTTP method to use'
+    required: false
+    default: 'POST'
+  fail-on-error:
+    description: 'Fail the step when the endpoint answers a non-2xx status'
+    required: false
+    default: 'true'
+
+outputs:
+  response:
+    description: 'The JSON body the endpoint returned'
+    value: ${{ steps.call.outputs.response }}
+  status:
+    description: 'The HTTP status code'
+    value: ${{ steps.call.outputs.status }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: call
+      shell: bash
+      env:
+        API: ${{ inputs.api }}
+        PARAMS: ${{ inputs.params }}
+        RAPIDAPI_KEY: ${{ inputs.rapidapi-key }}
+        METHOD: ${{ inputs.method }}
+        FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+      run: |
+        set -euo pipefail
+        slug="${API%%/*}"
+        path="${API#*/}"
+        if [ -z "$slug" ] || [ "$slug" = "$API" ] || [ -z "$path" ]; then
+          echo "::error::api must look like <card-slug>/<path>, for example reddit-post-scraper/v1/reddit-posts"
+          exit 1
+        fi
+        host="${slug}.p.rapidapi.com"
+        url="https://${host}/${path}"
+        body="$(mktemp)"
+        trap 'rm -f "$body"' EXIT
+        args=(-sS -o "$body" -w '%{http_code}' -X "$METHOD" "$url"
+          -H 'content-type: application/json'
+          -H "x-rapidapi-key: ${RAPIDAPI_KEY}"
+          -H "x-rapidapi-host: ${host}")
+        if [ "$METHOD" != "GET" ] && [ "$METHOD" != "HEAD" ]; then
+          args+=(--data "$PARAMS")
+        fi
+        status="$(curl "${args[@]}" || true)"
+        if [ -z "$status" ]; then status="000"; fi
+        cat "$body"
+        {
+          echo "status=${status}"
+          echo "response<<__WEB_DATA_API_RESPONSE_EOF__"
+          cat "$body"
+          echo
+          echo "__WEB_DATA_API_RESPONSE_EOF__"
+        } >> "$GITHUB_OUTPUT"
+        if [ "$FAIL_ON_ERROR" = "true" ] && { [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; }; then
+          echo "::error::the endpoint answered HTTP ${status}"
+          exit 1
+        fi

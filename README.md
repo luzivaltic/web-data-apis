@@ -66,6 +66,39 @@ curl -X POST 'https://etsy-listings-scraper.p.rapidapi.com/v1/etsy-shop-listings
 The request body for each endpoint is documented on its card, with a real
 response row.
 
+## Use it from a workflow (GitHub Action)
+
+The repository root is a composite Action, so a job can call one endpoint and
+use the JSON as an output. No install, no SDK:
+
+```yaml
+- id: posts
+  uses: luzivaltic/web-data-apis@v0.1.0
+  with:
+    api: reddit-post-scraper/v1/reddit-posts
+    params: '{"subreddits":["news"],"maxPostsPerRoot":10}'
+    rapidapi-key: ${{ secrets.RAPIDAPI_KEY }}
+- run: echo '${{ steps.posts.outputs.response }}' | jq 'length'
+```
+
+| Input | Required | Meaning |
+| --- | --- | --- |
+| `api` | yes | Card slug and endpoint path, e.g. `reddit-post-scraper/v1/reddit-posts` |
+| `params` | no | JSON request body, default `{}` |
+| `rapidapi-key` | yes | Your RapidAPI key subscribed to that card |
+| `method` | no | HTTP method, default `POST` |
+| `fail-on-error` | no | `true` fails the step on a non-2xx answer, default `true` |
+
+Outputs: `response` (the JSON body) and `status` (the HTTP status code).
+
+The action is a thin `curl` against `https://<slug>.p.rapidapi.com/<path>`
+with your key in `x-rapidapi-key`. Nothing is proxied through us. `bash
+selftest.sh` calls a real card with a placeholder key and checks RapidAPI's
+own answer, so the request path is tested without a subscription.
+
+**Disclosure:** I maintain these endpoints; they are paid APIs with 100 free
+calls a month.
+
 ## What walled means here
 
 Several of these sites answer a plain HTTP request with a bot check
