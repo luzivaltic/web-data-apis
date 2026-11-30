@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>152 companies hiring engineers in SF and NYC, as one dated sheet</title>
+<meta name="description" content="A 152-company, 300-role snapshot of software hiring in San Francisco and New York, taken from public Wellfound postings on 2026-12-01: the 15 fields, one row in full, and what the sheet costs.">
+<link rel="canonical" href="https://luzivaltic.github.io/web-data-apis/blog/posts/hiring-sheet-sf-nyc-2026-12-01.html">
+<link rel="stylesheet" href="/web-data-apis/blog/style.css">
+</head>
+<body>
+<main>
+<p class="meta"><a href="/web-data-apis/blog/">Web data notes</a> · 2026-12-01</p>
+<h1>152 companies hiring engineers in SF and NYC, as one dated sheet</h1>
+
+<p>A recruiter asking "who is hiring software engineers in San Francisco and New
+York right now" gets a list of job boards. The useful answer is a single dated
+file: one row per company, the open roles in that row, the pay range when the
+posting states one, and the date the posting went up. That is what this note
+describes, field by field.</p>
+
+<p class="disclosure"><strong>Disclosure:</strong> I built the sheet and I sell it.
+The underlying postings are public; nobody needs the file to read them. The
+numbers below were counted from the file on 2026-12-01.</p>
+
+<h2>The snapshot in numbers</h2>
+<table>
+<thead><tr><th>measure</th><th>value</th></tr></thead>
+<tbody>
+<tr><td>companies</td><td>152</td></tr>
+<tr><td>open roles in those rows</td><td>300</td></tr>
+<tr><td>rows with New York in the metro column</td><td>151</td></tr>
+<tr><td>rows with the SF Bay Area in the metro column</td><td>35</td></tr>
+<tr><td>rows with a pay range stated in the posting</td><td>143</td></tr>
+<tr><td>newest posting in the file</td><td>2026-11-23</td></tr>
+<tr><td>snapshot date</td><td>2026-12-01</td></tr>
+</tbody>
+</table>
+
+<h2>The 15 columns</h2>
+<p>Every row is one company, not one posting, because that is the unit a
+recruiter works with: a company with three open engineering roles is one call
+and three openings.</p>
+<table>
+<thead><tr><th>field</th><th>what it holds</th></tr></thead>
+<tbody>
+<tr><td><code>company</code></td><td>the name as the posting shows it</td></tr>
+<tr><td><code>roles</code></td><td>how many open roles this row covers</td></tr>
+<tr><td><code>titles</code></td><td>the role titles, joined with <code> | </code></td></tr>
+<tr><td><code>pay</code></td><td>the pay range exactly as posted, one per role, same order as <code>titles</code></td></tr>
+<tr><td><code>location</code></td><td>the location text from the posting</td></tr>
+<tr><td><code>metros</code></td><td>normalised: <code>NYC</code>, <code>SF Bay</code>, <code>Remote</code></td></tr>
+<tr><td><code>newest_post</code></td><td>date of the newest of this company's postings</td></tr>
+<tr><td><code>stage</code></td><td>company stage as published (Early, Growth, Scale, Public…)</td></tr>
+<tr><td><code>funding</code></td><td>last round, when the company page states it</td></tr>
+<tr><td><code>raised</code></td><td>total raised, when stated</td></tr>
+<tr><td><code>size</code></td><td>headcount band</td></tr>
+<tr><td><code>yc</code></td><td><code>Y</code> when the company page marks it as Y Combinator</td></tr>
+<tr><td><code>hiring_contact</code></td><td>a person the company page lists as hiring contact, when one is listed</td></tr>
+<tr><td><code>url</code></td><td>the posting URL</td></tr>
+<tr><td><code>website</code></td><td>the company site</td></tr>
+</tbody>
+</table>
+
+<h2>One row, unedited</h2>
+<pre><code>company,roles,titles,pay,location,metros,newest_post,stage,funding,raised,size,yc,hiring_contact,url,website
+Current,3,"Senior Software Engineer, Android | Senior Software Engineer | Software Engineer, iOS","$170k-$250k/yr | $150k-$200k/yr",New York,NYC,2026-11-23,Scale Stage,Series D $220M (2021-03),$399.6M,51-200,,,https://wellfound.com/jobs/5135323-senior-software-engineer-android,https://current.com</code></pre>
+
+<h2>Where the rows come from</h2>
+<p>The postings are read from Wellfound's public job pages, one company at a
+time, and reduced to the fields above. Nothing is scraped from a logged-in
+account and no field is inferred: a blank <code>pay</code> means the posting did
+not state a range, and a blank <code>hiring_contact</code> means the company page
+named nobody. The file is dated because a hiring list goes stale in weeks — the
+snapshot date is in the filename and in this page's title, and the same read run
+again in January produces a new file rather than an edit to this one.</p>
+
+<h2>What it costs</h2>
+<ul>
+<li><strong>The full sheet</strong> — all 152 rows, CSV and JSON, dated 2026-12-01:
+<a href="https://luzivaltic.itch.io/hiring-data-csv-json">luzivaltic.itch.io/hiring-data-csv-json</a>,
+$29 or more, one payment.</li>
+<li><strong>The monthly refresh</strong> — the same build re-run each month, so the
+list you hold is the current one: $99/month, named on the same page.</li>
+<li><strong>The free sample</strong> — 20 of the 152 rows, same columns, no payment:
+<a href="https://luzivaltic.itch.io/hiring-data-sample">luzivaltic.itch.io/hiring-data-sample</a>.</li>
+</ul>
+
+<p>If the sample is enough for your question, use the sample. The sheet is for
+someone who needs the whole metro in one pass instead of a browsing session.</p>
+
+<h2>What this is not</h2>
+<p>It is not a recruiter contact list: 143 rows carry a pay range, but only a
+handful name a hiring contact, because most company pages do not publish one. It
+is not a feed of every US tech job either — it is San Francisco and New York
+software hiring, which is the part one recruiter can work in a week. And it does
+not promise a placement: the file is a dated reading of public postings, nothing
+more.</p>
+
+<footer>
+<p>More notes like this: <a href="/web-data-apis/blog/">Web data notes</a>. The
+catalogue of the rest of my endpoints is at
+<a href="https://github.com/luzivaltic/web-data-apis">github.com/luzivaltic/web-data-apis</a>.</p>
+</footer>
+</main>
+</body>
+</html>
