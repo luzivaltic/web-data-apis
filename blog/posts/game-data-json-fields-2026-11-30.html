@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game data as JSON: the fields 14 keyless endpoints return</title>
+<meta name="description" content="A concrete field list for 14 public game-data endpoints that answered with no key on 2026-11-30: Steam appdetails, news and featured, SteamSpy, CheapShark, itch.io, PokéAPI and more.">
+<link rel="canonical" href="https://luzivaltic.github.io/web-data-apis/blog/posts/game-data-json-fields-2026-11-30.html">
+<link rel="stylesheet" href="/web-data-apis/blog/style.css">
+</head>
+<body>
+<main>
+<p class="meta"><a href="/web-data-apis/blog/">Web data notes</a> · 2026-11-30</p>
+<h1>Game data as JSON: the fields 14 keyless endpoints return</h1>
+
+<p>"Game data" is a vague search. A sharper one is: <em>which public endpoint
+returns game JSON with no key, and what are the field names?</em> That second
+half is the part that decides how much parsing you write, so this is a field
+list, not a directory of links.</p>
+
+<p class="disclosure"><strong>Disclosure:</strong> I ran the measurements and I sell two files
+built on them (a $1 table and a $3 pack with a re-run script). The endpoints
+themselves are public and provider-run; nobody needs either file to call them,
+and neither file grants rights to their data.</p>
+
+<h2>The table</h2>
+<table>
+<thead><tr><th>endpoint</th><th>top-level shape</th></tr></thead>
+<tbody>
+<tr><td><code>cheapshark /deals</code></td><td>array: <code>title</code>, <code>salePrice</code>, <code>normalPrice</code>, <code>storeID</code></td></tr>
+<tr><td><code>steam appdetails</code></td><td>object keyed by app id: <code>name</code>, <code>type</code>, <code>genres</code>, <code>price_overview</code></td></tr>
+<tr><td><code>steam ISteamNews</code></td><td>object: <code>appnews.newsitems[]</code> with <code>title</code>, <code>url</code>, <code>contents</code>, <code>date</code></td></tr>
+<tr><td><code>steam featuredcategories</code></td><td>object of categories, each an array of app objects</td></tr>
+<tr><td><code>steamspy appdetails</code></td><td>object: <code>name</code>, <code>developer</code>, <code>owners</code>, <code>average_forever</code></td></tr>
+<tr><td><code>itch.io newest / top-rated</code></td><td>XML feeds of project records</td></tr>
+<tr><td><code>freetogame /games</code></td><td>array: <code>id</code>, <code>title</code>, <code>genre</code>, <code>platform</code>, <code>thumbnail</code></td></tr>
+<tr><td><code>pokeapi /pokemon/25</code></td><td>object: <code>abilities</code>, <code>stats</code>, <code>types</code>, <code>sprites</code></td></tr>
+<tr><td><code>scryfall /cards/random</code></td><td>object: <code>name</code>, <code>mana_cost</code>, <code>type_line</code>, <code>prices</code></td></tr>
+<tr><td><code>opendota /heroStats</code></td><td>array of hero objects with per-bracket win rates</td></tr>
+<tr><td><code>valorant-api /v1/agents</code></td><td>object with <code>data[]</code>: <code>displayName</code>, <code>abilities</code>, <code>role</code></td></tr>
+<tr><td><code>speedrun.com /games</code></td><td>object with <code>data[]</code>: <code>names</code>, <code>released</code>, <code>assets</code></td></tr>
+<tr><td><code>lichess /api/user/:name</code></td><td>object: <code>username</code>, <code>perfs</code>, <code>count</code>, <code>createdAt</code></td></tr>
+<tr><td><code>rawg /games</code></td><td>object with <code>results[]</code> — 401 without a free key, kept in the table</td></tr>
+</tbody>
+</table>
+
+<h2>What the run showed</h2>
+<ul>
+<li><strong>14 of 15 answered 2xx with no account and no key.</strong> RAWG is the
+one 401; it fails closed with a short JSON error rather than partial data, which
+is the easier failure to handle.</li>
+<li><strong>Status is one day's measurement.</strong> The call was made on
+2026-11-30 from one datacenter connection. Any provider can rate-limit or
+change a shape, and latency on your machine will differ.</li>
+<li><strong>Re-run before you design around one.</strong> A field list is a
+starting point for a parser, not a contract.</li>
+</ul>
+
+<h2>The files</h2>
+<p>If you want the whole table — URL, docs link, auth, response notes, status,
+latency, size and shape — it is on itch.io:</p>
+<ul>
+<li><a href="https://luzivaltic.itch.io/game-data-json-samples">Game Data JSON — 14 keyless game-data APIs, one file</a> ($1): <code>samples.json</code> and <code>samples.csv</code>, the measured table on its own.</li>
+<li><a href="https://luzivaltic.itch.io/game-data-apis-starter-pack">Free Game Data APIs — 15 tested endpoints + Node starter code</a> ($3): the same table plus a zero-dependency <code>smoke.mjs</code> that re-runs every endpoint and curl examples.</li>
+</ul>
+
+<footer>
+<p>Endpoints in this post are third-party and public; the measured files are
+mine, and the post says so. Neither file is needed to use any endpoint above.</p>
+</footer>
+</main>
+</body>
+</html>
